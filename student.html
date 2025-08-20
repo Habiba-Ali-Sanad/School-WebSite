@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام أولياء الأمور - معلومات الطالب</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* أنماط الخلفية المتحركة */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            position: relative;
+            overflow-x: hidden;
+            padding-top: 60px;
+            min-height: 100vh;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.1;
+            z-index: -1;
+        }
+        
+        /* تحسينات للبطاقات */
+        .student-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            border-radius: 15px;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            border: none;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.5s forwards;
+            opacity: 0;
+        }
+        
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .student-card:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.2);
+        }
+        
+        /* أنماط العنوان */
+        .section-title {
+            color: #0d6efd;
+            border-bottom: 2px solid #0d6efd;
+            padding-bottom: 10px;
+            position: relative;
+            font-weight: 600;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            right: 0;
+            width: 50px;
+            height: 2px;
+            background-color: #198754;
+        }
+        
+        /* أنماط النص */
+        .info-label {
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        /* شريط المدرسة العلوي */
+        .school-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(13, 110, 253, 0.95);
+            backdrop-filter: blur(5px);
+            color: white;
+            z-index: 1030;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+            animation: slideDown 0.5s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+        
+        .school-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        
+        .school-item:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .school-item i {
+            margin-left: 8px;
+            font-size: 1.1rem;
+        }
+        
+        /* أنماط الجداول */
+        .table-hover tbody tr {
+            transition: all 0.3s;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(13, 110, 253, 0.05);
+            transform: translateX(5px);
+        }
+        
+        /* أنماط الأزرار */
+        .btn-hover-effect {
+            transition: all 0.3s;
+            border-radius: 50px;
+            font-weight: 500;
+        }
+        
+        .btn-hover-effect:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        /* الصورة الشخصية */
+        .student-img {
+            transition: all 0.5s ease;
+            border: 3px solid #eee;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .student-img:hover {
+            transform: rotate(2deg) scale(1.05);
+            border-color: #0d6efd;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* الأزرار العائمة */
+        .floating-btn {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-size: 1.2rem;
+        }
+        
+        .floating-btn:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        
+        /* أنماط الإشعارات */
+        .notification-container {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 1050;
+            max-width: 350px;
+        }
+        
+        .notification {
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.2);
+            margin-bottom: 15px;
+            animation: slideInRight 0.5s forwards;
+            transform: translateX(120%);
+            border-radius: 10px;
+            border: none;
+        }
+        
+        @keyframes slideInRight {
+            to { transform: translateX(0); }
+        }
+        
+        .notification.hide {
+            animation: slideOutRight 0.5s forwards;
+        }
+        
+        @keyframes slideOutRight {
+            to { transform: translateX(120%); }
+        }
+        
+        .notification-close {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.3s;
+        }
+        
+        .notification-close:hover {
+            opacity: 1;
+            transform: rotate(90deg);
+        }
+        
+        /* أنماط نظام التواصل */
+        .contact-card {
+            background-color: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(5px);
+            border-radius: 15px;
+            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            border: none;
+            overflow: hidden;
+        }
+        
+        .contact-tab {
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .contact-tab:hover {
+            background-color: rgba(13, 110, 253, 0.1);
+            transform: translateX(-5px);
+        }
+        
+        .contact-tab.active {
+            background-color: #0d6efd;
+            color: white;
+            border-color: #0b5ed7;
+        }
+        
+        .contact-method {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .contact-method.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* تأثيرات خاصة للتواريخ */
+        .due-soon {
+            animation: pulseWarning 2s infinite;
+        }
+        
+        @keyframes pulseWarning {
+            0% { background-color: rgba(255, 193, 7, 0.1); }
+            50% { background-color: rgba(255, 193, 7, 0.3); }
+            100% { background-color: rgba(255, 193, 7, 0.1); }
+        }
+        
+        .due-urgent {
+            animation: pulseDanger 2s infinite;
+        }
+        
+        @keyframes pulseDanger {
+            0% { background-color: rgba(220, 53, 69, 0.1); }
+            50% { background-color: rgba(220, 53, 69, 0.3); }
+            100% { background-color: rgba(220, 53, 69, 0.1); }
+        }
+        
+        /* تحسينات للشكل العام */
+        .form-control, .form-select {
+            border-radius: 8px;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+            border-color: #86b7fe;
+        }
+        
+        /* تأثيرات الحركة */
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط معلومات المدرسة -->
+    <div class="school-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <div class="school-item">
+                        <i class="fas fa-school"></i>
+                        <span>مدرسة النور الثانوية</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="school-item">
+                        <i class="fas fa-phone"></i>
+                        <span>تليفون: 0223456789</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="school-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>العنوان: شارع الجمهورية - القاهرة</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="school-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>البريد: info@elnour.edu</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- حاوية الإشعارات -->
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <div class="container py-5">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="text-center mb-4 text-white">معلومات الطالب</h1>
+                <div class="d-flex justify-content-center mb-4">
+                    <button onclick="window.location.href='index.html'" class="btn btn-outline-light btn-hover-effect">
+                        <i class="fas fa-arrow-left me-2"></i> رجوع
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- المعلومات الأساسية -->
+            <div class="col-lg-6">
+                <div class="student-card h-100 p-4" style="animation-delay: 0.1s;">
+                    <h3 class="section-title mb-4">
+                        <i class="fas fa-user-graduate me-2"></i>المعلومات الأساسية
+                    </h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <p class="info-label mb-1">الاسم الكامل:</p>
+                            <p class="fs-5">أحمد محمد علي</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="info-label mb-1">الرقم التعريفي:</p>
+                            <p class="fs-5">20230045</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="info-label mb-1">الصف الدراسي:</p>
+                            <p class="fs-5">الصف الثالث الإعدادي</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="info-label mb-1">الفصل:</p>
+                            <p class="fs-5">الفصل أ</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="info-label mb-1">تاريخ الميلاد:</p>
+                            <p class="fs-5">15/03/2010</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="info-label mb-1">الجنس:</p>
+                            <p class="fs-5">ذكر</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الصورة الشخصية -->
+            <div class="col-lg-6">
+                <div class="student-card h-100 p-4 text-center" style="animation-delay: 0.15s;">
+                    <img src="https://via.placeholder.com/200" alt="صورة الطالب" 
+                         class="img-thumbnail mb-4 student-img" width="200">
+                    <h4 class="mb-2">أحمد محمد علي</h4>
+                    <p class="text-muted mb-4">الصف الثالث الإعدادي - الفصل أ</p>
+                    <div class="progress mb-3" style="height: 25px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" 
+                             role="progressbar" style="width: 85%" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">
+                            <span class="fw-bold">مستوى الطالب: 85%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- معلومات الباص -->
+            <div class="col-lg-6">
+                <div class="student-card h-100 p-4" style="animation-delay: 0.2s;">
+                    <h3 class="section-title mb-4">
+                        <i class="fas fa-bus me-2"></i>معلومات الباص المدرسي
+                    </h3>
+                    <div class="bus-info p-3 rounded">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <p class="info-label mb-1">رقم الباص:</p>
+                                <p class="fs-5">باص 3</p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <p class="info-label mb-1">السائق:</p>
+                                <p class="fs-5">محمد عبد الرحمن</p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <p class="info-label mb-1">وقت الصعود:</p>
+                                <p class="fs-5">7:00 ص</p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <p class="info-label mb-1">وقت النزول:</p>
+                                <p class="fs-5">1:30 م</p>
+                            </div>
+                            <div class="col-12">
+                                <p class="info-label mb-1">نقطة التوقف:</p>
+                                <p class="fs-5">ميدان المساحة - أمام المسجد</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الأنشطة -->
+            <div class="col-lg-6">
+                <div class="student-card h-100 p-4" style="animation-delay: 0.25s;">
+                    <h3 class="section-title mb-4">
+                        <i class="fas fa-running me-2"></i>الأنشطة المشارك فيها
+                    </h3>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="activity-item p-3 rounded">
+                                <h5 class="d-flex align-items-center">
+                                    <i class="fas fa-campground text-primary me-2"></i>الكشافة
+                                </h5>
+                                <p class="mb-0 text-muted"><small><i class="fas fa-user-tie me-1"></i>المشرف: أ. علي محمود</small></p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="activity-item p-3 rounded">
+                                <h5 class="d-flex align-items-center">
+                                    <i class="fas fa-code text-primary me-2"></i>البرمجة
+                                </h5>
+                                <p class="mb-0 text-muted"><small><i class="fas fa-user-tie me-1"></i>المشرف: أ. أحمد سعيد</small></p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="activity-item p-3 rounded">
+                                <h5 class="d-flex align-items-center">
+                                    <i class="fas fa-futbol text-primary me-2"></i>كرة القدم
+                                </h5>
+                                <p class="mb-0 text-muted"><small><i class="fas fa-user-tie me-1"></i>المشرف: أ. عماد عبد الله</small></p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="activity-item p-3 rounded">
+                                <h5 class="d-flex align-items-center">
+                                    <i class="fas fa-music text-primary me-2"></i>الأنشطة الموسيقية
+                                </h5>
+                                <p class="mb-0 text-muted"><small><i class="fas fa-user-tie me-1"></i>المشرف: أ. سارة محمد</small></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- المواد الدراسية -->
+            <div class="col-12">
+                <div class="student-card p-4" style="animation-delay: 0.3s;">
+                    <h3 class="section-title mb-4">
+                        <i class="fas fa-book me-2"></i>المواد الدراسية
+                    </h3>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="25%">المادة</th>
+                                    <th width="25%">المعلم</th>
+                                    <th width="15%">الدرجة النهائية</th>
+                                    <th width="15%">الحضور</th>
+                                    <th width="20%">التقييم</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>اللغة العربية</td>
+                                    <td>أ. سامية محمد</td>
+                                    <td>95</td>
+                                    <td>98%</td>
+                                    <td><span class="badge bg-success">ممتاز</span></td>
+                                </tr>
+                                <tr>
+                                    <td>الرياضيات</td>
+                                    <td>أ. خالد أحمد</td>
+                                    <td>88</td>
+                                    <td>95%</td>
+                                    <td><span class="badge bg-info">جيد جدًا</span></td>
+                                </tr>
+                                <tr>
+                                    <td>اللغة الإنجليزية</td>
+                                    <td>أ. محمد إبراهيم</td>
+                                    <td>92</td>
+                                    <td>97%</td>
+                                    <td><span class="badge bg-success">ممتاز</span></td>
+                                </tr>
+                                <tr>
+                                    <td>العلوم</td>
+                                    <td>أ. منى حسين</td>
+                                    <td>90</td>
+                                    <td>96%</td>
+                                    <td><span class="badge bg-success">ممتاز</span></td>
+                                </tr>
+                                <tr>
+                                    <td>الدراسات الاجتماعية</td>
+                                    <td>أ. محمود عبد الرحمن</td>
+                                    <td>85</td>
+                                    <td>94%</td>
+                                    <td><span class="badge bg-primary">جيد جدًا</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- المصروفات الدراسية -->
+            <div class="col-12">
+                <div class="student-card p-4" style="animation-delay: 0.35s;">
+                    <h3 class="section-title mb-4">
+                        <i class="fas fa-money-bill-wave me-2"></i>المصروفات الدراسية
+                    </h3>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="30%">البند</th>
+                                    <th width="20%">المبلغ</th>
+                                    <th width="20%">حالة السداد</th>
+                                    <th width="15%">تاريخ الاستحقاق</th>
+                                    <th width="15%">تاريخ السداد</th>
+                                </tr>
+                            </thead>
+                            <tbody id="feesTable">
+                                <tr>
+                                    <td>الرسوم الدراسية</td>
+                                    <td>2000 جنيه</td>
+                                    <td><span class="badge bg-success">مسددة</span></td>
+                                    <td>15/09/2023</td>
+                                    <td>10/09/2023</td>
+                                </tr>
+                                <tr>
+                                    <td>الزي المدرسي</td>
+                                    <td>500 جنيه</td>
+                                    <td><span class="badge bg-success">مسددة</span></td>
+                                    <td>20/09/2023</td>
+                                    <td>18/09/2023</td>
+                                </tr>
+                                <tr class="due-urgent" id="sportActivityRow">
+                                    <td>النشاط الرياضي</td>
+                                    <td>300 جنيه</td>
+                                    <td><span class="badge bg-danger">غير مسددة</span></td>
+                                    <td id="sportDueDate">30/10/2023</td>
+                                    <td>-</td>
+                                </tr>
+                                <tr class="due-soon" id="tripsRow">
+                                    <td>الرحلات المدرسية</td>
+                                    <td>400 جنيه</td>
+                                    <td><span class="badge bg-warning text-dark">قيد السداد</span></td>
+                                    <td id="tripsDueDate">15/11/2023</td>
+                                    <td>-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم التواصل مع المدرسة -->
+            <div class="col-12">
+                <div class="contact-card p-4" style="animation-delay: 0.4s;">
+                    <h3 class="section-title mb-4">
+                        <i class="fas fa-comments me-2"></i>التواصل مع المدرسة
+                    </h3>
+                    
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="nav flex-column nav-pills">
+                                <div class="nav-link contact-tab active p-3 rounded mb-2" 
+                                     onclick="showContactMethod('email')">
+                                    <i class="fas fa-envelope me-2"></i> إرسال بريد إلكتروني
+                                </div>
+                                <div class="nav-link contact-tab p-3 rounded mb-2" 
+                                     onclick="showContactMethod('message')">
+                                    <i class="fas fa-comment-dots me-2"></i> إرسال رسالة
+                                </div>
+                                <div class="nav-link contact-tab p-3 rounded mb-2" 
+                                     onclick="showContactMethod('appointment')">
+                                    <i class="fas fa-calendar-check me-2"></i> حجز موعد
+                                </div>
+                                <div class="nav-link contact-tab p-3 rounded mb-2" 
+                                     onclick="showContactMethod('call')">
+                                    <i class="fas fa-phone me-2"></i> طلب اتصال
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-9">
+                            <!-- نموذج البريد الإلكتروني -->
+                            <div id="emailMethod" class="contact-method active">
+                                <h5 class="mb-4"><i class="fas fa-envelope me-2"></i>إرسال بريد إلكتروني</h5>
+                                <form id="emailForm">
+                                    <div class="mb-3">
+                                        <label for="emailSubject" class="form-label">عنوان الرسالة</label>
+                                        <input type="text" class="form-control" id="emailSubject" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="emailContent" class="form-label">محتوى الرسالة</label>
+                                        <textarea class="form-control" id="emailContent" rows="5" required></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="emailAttachment" class="form-label">إرفاق ملف (اختياري)</label>
+                                        <input type="file" class="form-control" id="emailAttachment">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-hover-effect">
+                                        <i class="fas fa-paper-plane me-2"></i> إرسال البريد
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- نموذج الرسالة -->
+                            <div id="messageMethod" class="contact-method">
+                                <h5 class="mb-4"><i class="fas fa-comment-dots me-2"></i>إرسال رسالة</h5>
+                                <form id="messageForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">إلى</label>
+                                        <select class="form-select">
+                                            <option>الإدارة</option>
+                                            <option>المعلم الرئيسي</option>
+                                            <option>مشرف النشاط</option>
+                                            <option>إدارة الباصات</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="messageContent" class="form-label">محتوى الرسالة</label>
+                                        <textarea class="form-control" id="messageContent" rows="5" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-hover-effect">
+                                        <i class="fas fa-paper-plane me-2"></i> إرسال الرسالة
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- نموذج حجز موعد -->
+                            <div id="appointmentMethod" class="contact-method">
+                                <h5 class="mb-4"><i class="fas fa-calendar-check me-2"></i>حجز موعد</h5>
+                                <form id="appointmentForm">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="appointmentDate" class="form-label">التاريخ</label>
+                                            <input type="date" class="form-control" id="appointmentDate" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="appointmentTime" class="form-label">الوقت</label>
+                                            <input type="time" class="form-control" id="appointmentTime" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="appointmentWith" class="form-label">مقابلة</label>
+                                        <select class="form-select" id="appointmentWith">
+                                            <option>مدير المدرسة</option>
+                                            <option>الوكيل</option>
+                                            <option>المعلم الرئيسي</option>
+                                            <option>مرشد أكاديمي</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="appointmentReason" class="form-label">السبب</label>
+                                        <textarea class="form-control" id="appointmentReason" rows="3" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-hover-effect">
+                                        <i class="fas fa-calendar-plus me-2"></i> حجز الموعد
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- نموذج طلب اتصال -->
+                            <div id="callMethod" class="contact-method">
+                                <h5 class="mb-4"><i class="fas fa-phone me-2"></i>طلب اتصال</h5>
+                                <form id="callForm">
+                                    <div class="mb-3">
+                                        <label for="callPhone" class="form-label">رقم الهاتف</label>
+                                        <input type="tel" class="form-control" id="callPhone" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="callTime" class="form-label">الوقت المناسب للاتصال</label>
+                                        <select class="form-select" id="callTime">
+                                            <option>8 صباحاً - 10 صباحاً</option>
+                                            <option>10 صباحاً - 12 ظهراً</option>
+                                            <option>12 ظهراً - 2 ظهراً</option>
+                                            <option>2 ظهراً - 4 عصراً</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="callReason" class="form-label">سبب الاتصال</label>
+                                        <textarea class="form-control" id="callReason" rows="3" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-hover-effect">
+                                        <i class="fas fa-phone-volume me-2"></i> طلب الاتصال
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- أزرار عائمة -->
+    <div class="position-fixed bottom-0 end-0 m-3" style="z-index: 1020;">
+        <button class="btn btn-primary rounded-circle floating-btn mb-2 shadow" 
+                onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+        <button class="btn btn-success rounded-circle floating-btn shadow" 
+                onclick="window.print()">
+            <i class="fas fa-print"></i>
+        </button>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // دالة لعرض طريقة التواصل المحددة
+        function showContactMethod(method) {
+            // إخفاء جميع طرق التواصل
+            document.querySelectorAll('.contact-method').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // إزالة التنشيط من جميع الألسنة
+            document.querySelectorAll('.contact-tab').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // عرض طريقة التواصل المحددة
+            document.getElementById(method + 'Method').classList.add('active');
+            
+            // تنشيط اللسان المحدد
+            event.currentTarget.classList.add('active');
+        }
+        
+        // معالجة إرسال النماذج
+        document.getElementById('emailForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            createNotification('تم إرسال البريد الإلكتروني بنجاح إلى إدارة المدرسة', 'success');
+            this.reset();
+        });
+        
+        document.getElementById('messageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            createNotification('تم إرسال رسالتك بنجاح إلى المدرسة', 'success');
+            this.reset();
+        });
+        
+        document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            createNotification('تم حجز الموعد بنجاح، سيتم التواصل معك لتأكيد الموعد', 'success');
+            this.reset();
+        });
+        
+        document.getElementById('callForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            createNotification('تم استلام طلب الاتصال بنجاح، سيتم الاتصال بك في الوقت المحدد', 'success');
+            this.reset();
+        });
+
+        // دالة لإنشاء إشعار
+        function createNotification(message, type) {
+            const notificationContainer = document.getElementById('notificationContainer');
+            const notificationId = 'notification-' + Date.now();
+            
+            const notification = document.createElement('div');
+            notification.className = `notification alert alert-${type} notification-${type}`;
+            notification.id = notificationId;
+            
+            notification.innerHTML = `
+                <button class="notification-close btn btn-sm btn-link text-dark" onclick="closeNotification('${notificationId}')">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="d-flex align-items-center">
+                    <i class="fas ${type === 'warning' ? 'fa-exclamation-triangle' : 
+                                      type === 'danger' ? 'fa-exclamation-circle' : 
+                                      'fa-check-circle'} me-2"></i>
+                    <div>${message}</div>
+                </div>
+            `;
+            
+            notificationContainer.appendChild(notification);
+            
+            // إغلاق الإشعار تلقائياً بعد 10 ثواني
+            setTimeout(() => {
+                closeNotification(notificationId);
+            }, 10000);
+        }
+
+        // دالة لإغلاق الإشعار
+        function closeNotification(id) {
+            const notification = document.getElementById(id);
+            if (notification) {
+                notification.classList.add('hide');
+                setTimeout(() => {
+                    notification.remove();
+                }, 500);
+            }
+        }
+
+        // دالة للتحقق من تواريخ الاستحقاق
+        function checkDueDates() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            // بيانات المصروفات غير المسددة
+            const unpaidFees = [
+                {
+                    id: 'sportActivity',
+                    name: 'النشاط الرياضي',
+                    amount: '300 جنيه',
+                    dueDate: '30/10/2023',
+                    urgent: true
+                },
+                {
+                    id: 'trips',
+                    name: 'الرحلات المدرسية',
+                    amount: '400 جنيه',
+                    dueDate: '15/11/2023',
+                    warning: true
+                }
+            ];
+            
+            unpaidFees.forEach(fee => {
+                const dueDateParts = fee.dueDate.split('/');
+                const dueDate = new Date(dueDateParts[2], dueDateParts[1] - 1, dueDateParts[0]);
+                const diffTime = dueDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                if (diffDays <= 0 && fee.urgent) {
+                    // متأخر في السداد
+                    createNotification(
+                        `!المصروفات متأخرة للسداد: ${fee.name} - المبلغ: ${fee.amount}`,
+                        'danger'
+                    );
+                } else if (diffDays <= 3 && fee.warning) {
+                    // استحقاق خلال 3 أيام
+                    createNotification(
+                        `!موعد السداد يقترب: ${fee.name} - المبلغ: ${fee.amount} - الاستحقاق: ${fee.dueDate}`,
+                        'warning'
+                    );
+                } else if (diffDays <= 7 && fee.warning) {
+                    // استحقاق خلال أسبوع
+                    createNotification(
+                        `موعد السداد خلال أسبوع: ${fee.name} - المبلغ: ${fee.amount} - الاستحقاق: ${fee.dueDate}`,
+                        'warning'
+                    );
+                }
+            });
+        }
+
+        // عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // ظهور البطاقات بشكل متتابع
+            const cards = document.querySelectorAll('.student-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+            
+            // تأثيرات للجداول
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach((row, index) => {
+                setTimeout(() => {
+                    row.style.opacity = '0';
+                    row.style.transform = 'translateY(20px)';
+                    row.style.transition = 'all 0.5s ease';
+                    setTimeout(() => {
+                        row.style.opacity = '1';
+                        row.style.transform = 'translateY(0)';
+                    }, 50 * index);
+                }, 100);
+            });
+            
+            // إخفاء شريط المدرسة عند التمرير لأسفل
+            let lastScroll = 0;
+            const schoolHeader = document.querySelector('.school-header');
+            
+            window.addEventListener('scroll', function() {
+                const currentScroll = window.pageYOffset;
+                
+                if (currentScroll <= 0) {
+                    schoolHeader.style.transform = 'translateY(0)';
+                }
+                
+                if (currentScroll > lastScroll && currentScroll > 100) {
+                    schoolHeader.style.transform = 'translateY(-100%)';
+                } else if (currentScroll < lastScroll) {
+                    schoolHeader.style.transform = 'translateY(0)';
+                }
+                
+                lastScroll = currentScroll;
+            });
+            
+            // التحقق من تواريخ الاستحقاق
+            setTimeout(checkDueDates, 2000);
+        });
+    </script>
+</body>
+</html>
